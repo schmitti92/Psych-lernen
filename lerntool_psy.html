@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lerntool Psychologie – Kommunikation & Persönlichkeit</title>
+  <style>
+    :root {
+      --bg: #060712;
+      --bg-panel: #111320;
+      --accent: #6c5ce7;
+      --accent-soft: rgba(108, 92, 231, 0.18);
+      --accent-good: #00b894;
+      --accent-bad: #d63031;
+      --text: #f5f6ff;
+      --text-soft: #b2b3d0;
+      --border-soft: rgba(255, 255, 255, 0.07);
+      --radius-xl: 18px;
+      --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #22284b 0, #050611 45%, #000 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+      border-radius: 28px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      padding: 24px 26px 26px;
+      backdrop-filter: blur(18px);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .title-block h1 {
+      font-size: 1.4rem;
+      margin: 0;
+      letter-spacing: 0.03em;
+    }
+    .title-block p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid var(--border-soft);
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+    .pill span.dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .pill strong { color: var(--text); font-weight: 600; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3.2fr) minmax(0, 2fr);
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(0,0,0,0.45);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-soft);
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(108,92,231,0.13), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .card-inner { position: relative; z-index: 1; }
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-soft);
+    }
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .badge[data-diff="easy"] .badge-dot { background: #00b894; }
+    .badge[data-diff="medium"] .badge-dot { background: #fdcb6e; }
+    .badge[data-diff="hard"] .badge-dot { background: #ff7675; }
+    .question-text { font-size: 1.02rem; line-height: 1.45; margin-bottom: 14px; }
+    .answers { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .answer-btn {
+      width: 100%;
+      border-radius: 999px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(9,11,24,0.92);
+      color: #ffffff;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.08s ease, background 0.1s ease;
+    }
+    .answer-btn span.label {
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      flex-shrink: 0;
+    }
+    .answer-btn span.text { flex: 1; color: #ffffff; }
+    .answer-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+      border-color: rgba(108, 92, 231, 0.7);
+      background: radial-gradient(circle at top left, rgba(108,92,231,0.16), rgba(9,11,24,0.96));
+    }
+    .answer-btn.correct {
+      border-color: var(--accent-good);
+      background: linear-gradient(135deg, rgba(0,184,148,0.18), rgba(0,0,0,0.92));
+    }
+    .answer-btn.incorrect {
+      border-color: var(--accent-bad);
+      background: linear-gradient(135deg, rgba(214,48,49,0.18), rgba(0,0,0,0.92));
+    }
+    .answer-btn.disabled { opacity: 0.68; cursor: default; pointer-events: none; }
+    .explanation {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(3,5,16,0.9);
+      border: 1px dashed rgba(255,255,255,0.08);
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      display: none;
+    }
+    .explanation strong { color: var(--accent-good); }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+    }
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(108,92,231,0.5);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+      box-shadow: 0 12px 30px rgba(108,92,231,0.65);
+    }
+    .btn.secondary {
+      background: rgba(0,0,0,0.2);
+      color: var(--text-soft);
+      box-shadow: none;
+      border: 1px solid var(--border-soft);
+    }
+    .btn.secondary:hover { box-shadow: 0 10px 24px rgba(0,0,0,0.6); }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+    .filters label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(0,0,0,0.35);
+      color: var(--text-soft);
+    }
+    .filters select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.78rem;
+      outline: none;
+    }
+    .filters option { background: #111320; color: #f5f6ff; }
+    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .stat-block {
+      padding: 12px 12px 11px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-soft);
+      background: rgba(0,0,0,0.6);
+      font-size: 0.82rem;
+    }
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .stat-header h2 {
+      margin: 0;
+      font-size: 0.86rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #00b894);
+      transition: width 0.25s ease;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 3px;
+      color: var(--text-soft);
+    }
+    .stat-row strong { color: var(--text); }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot-easy, .dot-med, .dot-hard {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+    }
+    .dot-easy { background: #00b894; }
+    .dot-med  { background: #fdcb6e; }
+    .dot-hard { background: #ff7675; }
+    .note {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .note strong { color: var(--accent); }
+    .category-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.75rem;
+    }
+    .chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.02);
+      color: var(--text-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <h1>Lerntool Psychologie – Kommunikation & Persönlichkeit</h1>
+        <p>Multiple-Choice-Trainer für deine Klausur (Kommunikation, Sozialpsychologie, Big Five, Entwicklung, Rahmenmodell).</p>
+      </div>
+      <div class="pill">
+        <span class="dot"></span>
+        <span>Session-Ziel: <strong>200 Fragen</strong></span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="card">
+        <div class="card-inner">
+          <div class="question-meta">
+            <div>
+              <span class="badge" id="categoryBadge">
+                <span class="badge-dot"></span>
+                <span id="categoryLabel">Kategorie: –</span>
+              </span>
+              <span class="badge" id="difficultyBadge" data-diff="easy">
+                <span class="badge-dot"></span>
+                <span id="difficultyLabel">Level: –</span>
+              </span>
+            </div>
+            <div>
+              <span id="counterLabel">Frage 1 / 200</span>
+            </div>
+          </div>
+
+          <div class="question-text" id="questionText">Lade Frage ...</div>
+          <div class="answers" id="answersContainer"></div>
+
+          <div class="explanation" id="explanationBox">
+            <strong>Erklärung:</strong>
+            <span id="explanationText"></span>
+          </div>
+
+          <div class="controls">
+            <div class="filters">
+              <label>
+                Thema
+                <select id="categoryFilter">
+                  <option value="all">alle</option>
+                  <option value="Kommunikation">Kommunikation</option>
+                  <option value="Gruppen">Gruppendynamik</option>
+                  <option value="Konformität">Konformität</option>
+                  <option value="Minderheit">Minderheiteneinfluss</option>
+                  <option value="Big Five">Big Five</option>
+                  <option value="Temperament">Temperament &amp; Disposition</option>
+                  <option value="Rahmenmodell">Rahmenmodell</option>
+                  <option value="Entwicklung">Entwicklung</option>
+                  <option value="Selbstkonzept">Selbstkonzept</option>
+                </select>
+              </label>
+              <label>
+                Schwierigkeit
+                <select id="difficultyFilter">
+                  <option value="all">alle</option>
+                  <option value="easy">leicht</option>
+                  <option value="medium">mittel</option>
+                  <option value="hard">schwer</option>
+                </select>
+              </label>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn secondary" id="showExplanationBtn" type="button">Erklärung anzeigen</button>
+              <button class="btn" id="nextBtn" type="button">Nächste Frage</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="stat-block">
+          <div class="stat-header">
+            <h2>Fortschritt</h2>
+            <span id="scoreLabel">0 richtig · 0 falsch</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+          <div class="stat-row">
+            <span>Beantwortete Fragen</span>
+            <strong id="answeredLabel">0 / 200</strong>
+          </div>
+          <div class="legend">
+            <span><span class="dot-easy"></span> leicht</span>
+            <span><span class="dot-med"></span> mittel</span>
+            <span><span class="dot-hard"></span> schwer</span>
+          </div>
+          <p class="note">
+            Tipp: <strong>Erst verstehen, dann merken</strong>. Nutze die Erklärungen wie ein Mini-Skript.
+          </p>
+        </div>
+
+        <div class="stat-block">
+          <div class="stat-header">
+            <h2>Themen</h2>
+          </div>
+          <div class="category-chips">
+            <span class="chip">4-Seiten-Modell</span>
+            <span class="chip">Aktives Zuhören</span>
+            <span class="chip">Gruppenphasen</span>
+            <span class="chip">Konformität</span>
+            <span class="chip">Minderheiten</span>
+            <span class="chip">Big Five</span>
+            <span class="chip">Temperament</span>
+            <span class="chip">Rahmenmodell</span>
+            <span class="chip">Persönlichkeitsentwicklung</span>
+            <span class="chip">Selbstkonzept &amp; Selbstwert</span>
+          </div>
+          <p class="note">
+            Über die Filter oben kannst du gezielt bestimmte Themen oder Schwierigkeitsgrade üben.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const bigFive = [
+      { name: "Extraversion", desc: "Neigung zu Geselligkeit, Aktivität und positiver Emotionalität" },
+      { name: "Neurotizismus", desc: "Tendenz zu emotionaler Labilität, Sorgen und Unsicherheit" },
+      { name: "Verträglichkeit", desc: "Neigung zu Mitgefühl, Kooperationsbereitschaft und Harmonie" },
+      { name: "Gewissenhaftigkeit", desc: "Ordnungsliebe, Zielstrebigkeit und Zuverlässigkeit" },
+      { name: "Offenheit", desc: "Interesse an neuen Ideen, Erfahrungen und Kreativität" }
+    ];
+    const groupPhases = [
+      { name: "Forming", desc: "Orientierung, Kennenlernen, vorsichtiges Abtasten" },
+      { name: "Storming", desc: "Konflikte, Positions- und Machtkämpfe" },
+      { name: "Norming", desc: "Regeln, Rollen und Wir-Gefühl werden aufgebaut" },
+      { name: "Performing", desc: "Arbeits- und Leistungsphase mit klaren Strukturen" },
+      { name: "Adjourning", desc: "Auflösung, Abschied und Rückblick auf die Zusammenarbeit" }
+    ];
+    const konformitaet = [
+      { type: "Normativer Einfluss", desc: "Anpassung, um dazuzugehören oder Ablehnung zu vermeiden" },
+      { type: "Informationaler Einfluss", desc: "Anpassung, weil andere als Informationsquelle gesehen werden" }
+    ];
+    const temperamente = [
+      { name: "Resilient", desc: "Gut angepasst, emotional stabil, flexibel" },
+      { name: "Überkontrolliert", desc: "Gehemmt, sehr kontrolliert, eher nach innen gerichtete Probleme" },
+      { name: "Unterkontrolliert", desc: "Impulsiv, geringe Kontrolle, eher nach außen gerichtete Probleme" }
+    ];
+    const vierOhren = [
+      { name: "Sachebene", desc: "Fakten, Daten, Informationen" },
+      { name: "Beziehungsebene", desc: "Wie der Sender zum Empfänger steht" },
+      { name: "Selbstoffenbarung", desc: "Was der Sender über sich selbst zeigt" },
+      { name: "Appell", desc: "Wozu der Sender den Empfänger bewegen will" }
+    ];
+    const aktivZuhoerenElemente = [
+      "Paraphrasieren (Inhalt in eigenen Worten wiedergeben)",
+      "Verbalisieren von Gefühlen",
+      "Offene Fragen stellen",
+      "Nonverbale Aufmerksamkeit (Blickkontakt, Nicken)",
+      "Kurze Ermutigungen (mmh, ich verstehe)"
+    ];
+    const fragenArten = [
+      { name: "Offene Frage", desc: "lädt zu ausführlicher Antwort ein (Wie? Was?)" },
+      { name: "Geschlossene Frage", desc: "zielt auf kurze, oft ja/nein-Antwort" },
+      { name: "Wahlfrage", desc: "bietet mehrere Antwortmöglichkeiten an" },
+      { name: "Suggestivfrage", desc: "legt eine bestimmte Antwort nahe" }
+    ];
+    const rahmenEbene = [
+      { name: "Menschliche Natur", desc: "allgemeine, artspezifische Grundlagen (z.B. Grundbedürfnisse)" },
+      { name: "Dispositionen", desc: "relativ stabile Merkmale wie Big Five" },
+      { name: "Charakteristische Anpassungen", desc: "Motive, Ziele, Werte, Selbstkonzept" },
+      { name: "Lebensgeschichte", desc: "subjektives Lebensnarrativ, das Sinn stiftet" },
+      { name: "Kultur", desc: "gesellschaftliche und historische Rahmenbedingungen" }
+    ];
+    const schwierigkeitLabels = { easy: "leicht", medium: "mittel", hard: "schwer" };
+
+    let currentQuestion = null;
+    let questionIndex = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    function randomFrom(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function generateQuestion(categoryFilter, difficultyFilter) {
+      const generators = [];
+
+      generators.push({
+        category: "Kommunikation",
+        difficulty: "easy",
+        fn: () => {
+          const ear = randomFrom(vierOhren);
+          const wrongs = shuffle(vierOhren.filter(e => e.name !== ear.name)).slice(0, 3);
+          const answers = shuffle([
+            { text: ear.name, correct: true },
+            { text: wrongs[0].name, correct: false },
+            { text: wrongs[1].name, correct: false },
+            { text: wrongs[2].name, correct: false }
+          ]);
+          return {
+            category: "Kommunikation",
+            difficulty: "easy",
+            text: `Zu welchem \"Ohr\" des 4-Seiten-Modells gehört die Beschreibung: „${ear.desc}“?`,
+            answers,
+            explanation: `Dieses Ohr ist die ${ear.name}-Seite. Hier geht es um: ${ear.desc}.`
+          };
+        }
+      });
+
+      generators.push({
+        category: "Kommunikation",
+        difficulty: "medium",
+        fn: () => {
+          const fq = randomFrom(fragenArten);
+          const wrongs = shuffle(fragenArten.filter(f => f.name !== fq.name)).slice(0, 3);
+          const answers = shuffle([
+            { text: fq.name, correct: true },
+            { text: wrongs[0].name, correct: false },
+            { text: wrongs[1].name, correct: false },
+            { text: wrongs[2].name, correct: false }
+          ]);
+          return {
+            category: "Kommunikation",
+            difficulty: "medium",
+            text: `Welche Frageart passt zu der Beschreibung: „${fq.desc}“?`,
+            answers,
+            explanation: `${fq.name}: ${fq.desc}.`
+          };
+        }
+      });
+
+      generators.push({
+        category: "Kommunikation",
+        difficulty: "medium",
+        fn: () => {
+          const correct = randomFrom(aktivZuhoerenElemente);
+          const wrongPool = [
+            "Bewerten und Ratschläge geben, ohne nachzufragen",
+            "Thema häufig wechseln",
+            "Vorwürfe machen",
+            "Monolog führen"
+          ];
+          const wrongs = shuffle(wrongPool).slice(0, 3);
+          const answers = shuffle([
+            { text: correct, correct: true },
+            { text: wrongs[0], correct: false },
+            { text: wrongs[1], correct: false },
+            { text: wrongs[2], correct: false }
+          ]);
+          return {
+            category: "Kommunikation",
+            difficulty: "medium",
+            text: "Welche der folgenden Verhaltensweisen gehört zum aktiven Zuhören?",
+            answers,
+            explanation: "Aktives Zuhören zeigt Interesse, spiegelt Inhalte und Gefühle und lädt zum Weiterreden ein."
+          };
+        }
+      });
+
+      generators.push({
+        category: "Gruppen",
+        difficulty: "easy",
+        fn: () => {
+          const phase = randomFrom(groupPhases);
+          const wrongs = shuffle(groupPhases.filter(p => p.name !== phase.name)).slice(0, 3);
+          const answers = shuffle([
+            { text: phase.name, correct: true },
+            { text: wrongs[0].name, correct: false },
+            { text: wrongs[1].name, correct: false },
+            { text: wrongs[2].name, correct: false }
+          ]);
+          return {
+            category: "Gruppen",
+            difficulty: "easy",
+            text: `Welche Gruppenphase beschreibt am besten: „${phase.desc}“?`,
+            answers,
+            explanation: `${phase.name}: ${phase.desc}.`
+          };
+        }
+      });
+
+      generators.push({
+        category: "Konformität",
+        difficulty: "medium",
+        fn: () => {
+          const kind = randomFrom(konformitaet);
+          const wrongs = shuffle(konformitaet.filter(k => k.type !== kind.type)).slice(0, 1);
+          const answers = shuffle([
+            { text: kind.type, correct: true },
+            { text: "Befehl von Autorität", correct: false },
+            { text: wrongs[0].type, correct: false },
+            { text: "Zufälliger Einfluss", correct: false }
+          ]);
+          return {
+            category: "Konformität",
+            difficulty: "medium",
+            text: `Welche Art von sozialem Einfluss passt zu: „${kind.desc}“?`,
+            answers,
+            explanation: `${kind.type}: ${kind.desc}.`
+          };
+        }
+      });
+
+      generators.push({
+        category: "Minderheit",
+        difficulty: "medium",
+        fn: () => {
+          const answers = shuffle([
+            { text: "Wenn die Minderheit über längere Zeit konsequent bleibt", correct: true },
+            { text: "Wenn sie ständig ihre Meinung ändert", correct: false },
+            { text: "Wenn sie nur schreit und beschimpft", correct: false },
+            { text: "Wenn sie jede Diskussion vermeidet", correct: false }
+          ]);
+          return {
+            category: "Minderheit",
+            difficulty: "medium",
+            text: "Wann hat eine Minderheit besonders gute Chancen, die Mehrheit zu beeinflussen?",
+            answers,
+            explanation: "Konsistenz und Sachlichkeit erhöhen die Glaubwürdigkeit einer Minderheit."
+          };
+        }
+      });
+
+      generators.push({
+        category: "Big Five",
+        difficulty: "easy",
+        fn: () => {
+          const trait = randomFrom(bigFive);
+          const wrongs = shuffle(bigFive.filter(t => t.name !== trait.name)).slice(0, 3);
+          const answers = shuffle([
+            { text: trait.name, correct: true },
+            { text: wrongs[0].name, correct: false },
+            { text: wrongs[1].name, correct: false },
+            { text: wrongs[2].name, correct: false }
+          ]);
+          return {
+            category: "Big Five",
+            difficulty: "easy",
+            text: `Zu welchem Big-Five-Faktor passt: „${trait.desc}“?`,
+            answers,
+            explanation: `${trait.name} beschreibt: ${trait.desc}.`
+          };
+        }
+      });
+
+      generators.push({
+        category: "Big Five",
+        difficulty: "medium",
+        fn: () => {
+          const trait = randomFrom(bigFive);
+          const wrongs = shuffle(bigFive.filter(t => t.name !== trait.name)).slice(0, 3);
+          const options = shuffle([trait].concat(wrongs));
+          const answers = options.map(o => ({ text: o.desc, correct: o.name === trait.name }));
+          return {
+            category: "Big Five",
+            difficulty: "medium",
+            text: `Welche Beschreibung passt am besten zu hoher ${trait.name}?`,
+            answers,
+            explanation: `${trait.name}: ${trait.desc}.`
+          };
+        }
+      });
+
+      generators.push({
+        category: "Temperament",
+        difficulty: "medium",
+        fn: () => {
+          const temp = randomFrom(temperamente);
+          const wrongs = shuffle(temperamente.filter(t => t.name !== temp.name)).slice(0, 2);
+          const answers = shuffle([
+            { text: temp.name, correct: true },
+            { text: wrongs[0].name, correct: false },
+            { text: wrongs[1].name, correct: false },
+            { text: "Keiner der genannten Typen", correct: false }
+          ]);
+          return {
+            category: "Temperament",
+            difficulty: "medium",
+            text: `Welcher Temperamentstyp passt zu: „${temp.desc}“?`,
+            answers,
+            explanation: `${temp.name}: ${temp.desc}.`
+          };
+        }
+      });
+
+      generators.push({
+        category: "Rahmenmodell",
+        difficulty: "hard",
+        fn: () => {
+          const ebene = randomFrom(rahmenEbene);
+          const wrongs = shuffle(rahmenEbene.filter(e => e.name !== ebene.name)).slice(0, 3);
+          const answers = shuffle([
+            { text: ebene.name, correct: true },
+            { text: wrongs[0].name, correct: false },
+            { text: wrongs[1].name, correct: false },
+            { text: wrongs[2].name, correct: false }
+          ]);
+          return {
+            category: "Rahmenmodell",
+            difficulty: "hard",
+            text: `Welche Ebene des Rahmenmodells nach McAdams &amp; Pals passt zu: „${ebene.desc}“?`,
+            answers,
+            explanation: `${ebene.name} im Rahmenmodell: ${ebene.desc}.`
+          };
+        }
+      });
+
+      generators.push({
+        category: "Entwicklung",
+        difficulty: "medium",
+        fn: () => {
+          const patterns = [
+            {
+              q: "Wie entwickelt sich Gewissenhaftigkeit typischerweise vom Jugend- ins Erwachsenenalter?",
+              correct: "Sie nimmt tendenziell zu",
+              wrong: ["Sie nimmt stark ab", "Sie verschwindet völlig", "Sie bleibt bei allen exakt gleich"]
+            },
+            {
+              q: "Wie verändert sich Neurotizismus oft im Laufe des Erwachsenenalters?",
+              correct: "Er nimmt eher leicht ab",
+              wrong: ["Er steigt bei allen massiv an", "Er bleibt völlig unverändert", "Er ist nicht messbar"]
+            },
+            {
+              q: "Welche allgemeine Entwicklungstendenz zeigt sich über die Lebensspanne?",
+              correct: "Menschen werden im Schnitt reifer und stabiler",
+              wrong: ["Persönlichkeit löst sich auf", "Alle werden impulsiver", "Es gibt keine Muster"]
+            }
+          ];
+          const p = randomFrom(patterns);
+          const answers = shuffle([
+            { text: p.correct, correct: true },
+            { text: p.wrong[0], correct: false },
+            { text: p.wrong[1], correct: false },
+            { text: p.wrong[2], correct: false }
+          ]);
+          return {
+            category: "Entwicklung",
+            difficulty: "medium",
+            text: p.q,
+            answers,
+            explanation: "Längsschnittstudien zeigen typische Reifungstendenzen (mehr Gewissenhaftigkeit, etwas weniger Neurotizismus)."
+          };
+        }
+      });
+
+      generators.push({
+        category: "Selbstkonzept",
+        difficulty: "easy",
+        fn: () => {
+          const patterns = [
+            {
+              q: "Was beschreibt Selbstwert am besten?",
+              correct: "Wie positiv jemand sich selbst bewertet",
+              wrong: ["Nur Fremdurteile", "Nur körperliche Stärke", "Spontane Tageslaune"]
+            },
+            {
+              q: "Was meint Selbstwirksamkeit?",
+              correct: "Überzeugung, schwierige Situationen bewältigen zu können",
+              wrong: ["Wunsch, nie etwas zu tun", "Nur Hoffnung auf Glück", "Fehlen von Zielen"]
+            }
+          ];
+          const p = randomFrom(patterns);
+          const answers = shuffle([
+            { text: p.correct, correct: true },
+            { text: p.wrong[0], correct: false },
+            { text: p.wrong[1], correct: false },
+            { text: p.wrong[2], correct: false }
+          ]);
+          return {
+            category: "Selbstkonzept",
+            difficulty: "easy",
+            text: p.q,
+            answers,
+            explanation: "Selbstwert = Bewertung des Selbst, Selbstwirksamkeit = „Ich kann das schaffen“. Beide sind wichtig für Motivation."
+          };
+        }
+      });
+
+      let filtered = generators;
+      if (categoryFilter !== "all") filtered = filtered.filter(g => g.category === categoryFilter);
+      if (difficultyFilter !== "all") filtered = filtered.filter(g => g.difficulty === difficultyFilter);
+      if (filtered.length === 0) filtered = generators;
+      const gen = randomFrom(filtered);
+      return gen.fn();
+    }
+
+    function updateUI() {
+      const qBox = document.getElementById("questionText");
+      const answersContainer = document.getElementById("answersContainer");
+      const explanationBox = document.getElementById("explanationBox");
+      const explanationText = document.getElementById("explanationText");
+      const counterLabel = document.getElementById("counterLabel");
+      const answeredLabel = document.getElementById("answeredLabel");
+      const scoreLabel = document.getElementById("scoreLabel");
+      const progressBar = document.getElementById("progressBar");
+      const catLabel = document.getElementById("categoryLabel");
+      const diffBadge = document.getElementById("difficultyBadge");
+      const diffLabel = document.getElementById("difficultyLabel");
+
+      qBox.textContent = currentQuestion.text;
+      answersContainer.innerHTML = "";
+      explanationBox.style.display = "none";
+      explanationText.textContent = currentQuestion.explanation || "";
+
+      const labels = ["A", "B", "C", "D"];
+      currentQuestion.answers.forEach((ans, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.innerHTML = `<span class="label">${labels[idx]}</span><span class="text">${ans.text}</span>`;
+        btn.addEventListener("click", () => handleAnswer(btn, ans.correct));
+        answersContainer.appendChild(btn);
+      });
+
+      counterLabel.textContent = `Frage ${Math.min(questionIndex + 1, 200)} / 200`;
+      const answered = correctCount + wrongCount;
+      answeredLabel.textContent = `${answered} / 200`;
+      scoreLabel.textContent = `${correctCount} richtig · ${wrongCount} falsch`;
+      progressBar.style.width = (Math.min(answered / 200, 1) * 100) + "%";
+
+      catLabel.textContent = `Kategorie: ${currentQuestion.category}`;
+      diffLabel.textContent = `Level: ${schwierigkeitLabels[currentQuestion.difficulty] || currentQuestion.difficulty}`;
+      diffBadge.setAttribute("data-diff", currentQuestion.difficulty);
+    }
+
+    function handleAnswer(button, isCorrect) {
+      const buttons = document.querySelectorAll(".answer-btn");
+      buttons.forEach(b => b.classList.add("disabled"));
+
+      if (isCorrect) {
+        button.classList.add("correct");
+        correctCount++;
+      } else {
+        button.classList.add("incorrect");
+        buttons.forEach(b => {
+          const text = b.querySelector(".text").textContent;
+          const ans = currentQuestion.answers.find(a => a.text === text);
+          if (ans && ans.correct) b.classList.add("correct");
+        });
+        wrongCount++;
+      }
+
+      const explanationBox = document.getElementById("explanationBox");
+      if (currentQuestion.explanation) explanationBox.style.display = "block";
+
+      const answered = correctCount + wrongCount;
+      const answeredLabel = document.getElementById("answeredLabel");
+      const scoreLabel = document.getElementById("scoreLabel");
+      const progressBar = document.getElementById("progressBar");
+
+      answeredLabel.textContent = `${answered} / 200`;
+      scoreLabel.textContent = `${correctCount} richtig · ${wrongCount} falsch`;
+      progressBar.style.width = (Math.min(answered / 200, 1) * 100) + "%";
+
+      if (answered >= 200) {
+        document.getElementById("questionText").textContent =
+          "Super! Du hast 200 Fragen in dieser Session beantwortet. Du kannst natürlich weitermachen oder die Filter anpassen.";
+      }
+    }
+
+    function loadNextQuestion() {
+      const categoryFilter = document.getElementById("categoryFilter").value;
+      const difficultyFilter = document.getElementById("difficultyFilter").value;
+      currentQuestion = generateQuestion(categoryFilter, difficultyFilter);
+      questionIndex++;
+      updateUI();
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", loadNextQuestion);
+    document.getElementById("showExplanationBtn").addEventListener("click", () => {
+      const explanationBox = document.getElementById("explanationBox");
+      if (!currentQuestion || !currentQuestion.explanation) return;
+      explanationBox.style.display = "block";
+    });
+    document.getElementById("categoryFilter").addEventListener("change", loadNextQuestion);
+    document.getElementById("difficultyFilter").addEventListener("change", loadNextQuestion);
+    window.addEventListener("load", loadNextQuestion);
+  </script>
+</body>
+</html>
